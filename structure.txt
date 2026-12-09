@@ -1,0 +1,16 @@
+cybersaathi/
+├── app.py
+├── requirements.txt
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── simulator.js
+└── templates/
+    ├── base.html
+    ├── index.html
+    ├── checker.html
+    ├── simulator.html
+    ├── emergency.html
+    ├── learning.html
+    └── quiz.html
