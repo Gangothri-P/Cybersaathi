@@ -1,30 +1,21 @@
-<!DOCTYPE html>
-<html lang="{{ lang }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ t('title') }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <nav>
-        <a href="/">{{ t('title') }}</a>
-        <div>
-            <a href="/">{{ t('home') }}</a>
-            <a href="/checker">{{ t('checker') }}</a>
-            <a href="/simulator">{{ t('simulator') }}</a>
-            <a href="/emergency">{{ t('emergency') }}</a>
-            <a href="/learning">{{ t('learn') }}</a>
-            <a href="/quiz">{{ t('quiz') }}</a>
-            <a href="/feedback">{{ t('feedback') }}</a>
-            <a href="/set_lang/en">EN</a> | <a href="/set_lang/kn">ಕನ್ನಡ</a>
-        </div>
-    </nav>
-    <main>
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}<p style="color:green;">{{ messages[0] }}</p>{% endif %}
-        {% endwith %}
-        {% block content %}{% endblock %}
-    </main>
-</body>
-</html>
+<nav>
+    <a href="/">{{ t('title') }}</a>
+    <div>
+        <a href="/">{{ t('home') }}</a>
+        <a href="/checker">{{ t('checker') }}</a>
+        <a href="/simulator">{{ t('simulator') }}</a>
+        <a href="/emergency">{{ t('emergency') }}</a>
+        <a href="/learning">{{ t('learn') }}</a>
+        <a href="/quiz">{{ t('quiz') }}</a>
+        <a href="/feedback">{{ t('feedback') }}</a>
+
+        {% if phone %}
+            <span style="color:#94a3b8; margin-left:12px;">{{ phone }}</span>
+            <a href="/logout">{{ t('logout') }}</a>
+        {% else %}
+            <a href="/login">{{ t('login') }}</a>
+        {% endif %}
+
+        <a href="/set_lang/en">EN</a> | <a href="/set_lang/kn">ಕನ್ನಡ</a>
+    </div>
+</nav>

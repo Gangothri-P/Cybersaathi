@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Optional Login</h1>
+<p>You can use the website without login. Entering phone number is completely optional.</p>
+
+<form method="POST">
+    <label>Phone Number</label>
+    <input type="text" name="phone" placeholder="10-digit number" required>
+    <br><br>
+    <button type="submit">Continue</button>
+</form>
+
+<p style="margin-top:1.5rem;">
+    <a href="/">Skip & Continue without login →</a>
+</p>
+{% endblock %}

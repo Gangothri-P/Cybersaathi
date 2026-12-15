@@ -20,24 +20,37 @@ def get_db():
 def init_db():
     conn = get_db()
     c = conn.cursor()
+
+    # Quiz scores table
     c.execute('''CREATE TABLE IF NOT EXISTS quiz_scores (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     score INTEGER,
                     total INTEGER,
                     language TEXT,
+                    phone TEXT,
                     created_at TEXT)''')
+
+    # Feedback table
     c.execute('''CREATE TABLE IF NOT EXISTS feedback (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT,
                     rating INTEGER,
                     comment TEXT,
+                    phone TEXT,
                     created_at TEXT)''')
+
+    # Optional users table (for phone login)
+    c.execute('''CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    phone TEXT UNIQUE,
+                    created_at TEXT)''')
+
     conn.commit()
     conn.close()
 
 init_db()
 
-# ---------- Simple multilingual dictionary ----------
+# -------------------- Multilingual --------------------
 TEXTS = {
     "en": {
         "title": "CyberSaathi",
@@ -48,6 +61,8 @@ TEXTS = {
         "learn": "Learn",
         "quiz": "Quiz",
         "feedback": "Feedback",
+        "login": "Login (Optional)",
+        "logout": "Logout",
         "analyze": "Analyse",
         "paste_placeholder": "Paste message, SMS, email or description here...",
         "upload_label": "Or upload screenshot / photo (optional)",
@@ -65,6 +80,8 @@ TEXTS = {
         "learn": "ಕಲಿಯಿರಿ",
         "quiz": "ಕ್ವಿಜ್",
         "feedback": "ಪ್ರತಿಕ್ರಿಯೆ",
+        "login": "ಲಾಗಿನ್ (ಐಚ್ಛಿಕ)",
+        "logout": "ಲಾಗ್ ಔಟ್",
         "analyze": "ವಿಶ್ಲೇಷಿಸಿ",
         "paste_placeholder": "ಸಂದೇಶ, SMS, ಇಮೇಲ್ ಅಥವಾ ವಿವರವನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ...",
         "upload_label": "ಅಥವಾ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ / ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ (ಐಚ್ಛಿಕ)",
@@ -82,8 +99,8 @@ def t(key):
     return TEXTS.get(get_lang(), TEXTS["en"]).get(key, key)
 
 @app.context_processor
-def inject_lang():
-    return dict(t=t, lang=get_lang())
+def inject_globals():
+    return dict(t=t, lang=get_lang(), phone=session.get("phone"))
 
 @app.route("/set_lang/<lang>")
 def set_lang(lang):
@@ -91,12 +108,40 @@ def set_lang(lang):
         session["lang"] = lang
     return redirect(request.referrer or url_for("index"))
 
-# ---------- Home ----------
+# -------------------- Home --------------------
 @app.route("/")
 def index():
     return render_template("index.html")
 
-# ---------- Module A: Checker (with upload + URLs) ----------
+# -------------------- Optional Phone Login --------------------
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        phone = request.form.get("phone", "").strip()
+        if phone and len(phone) >= 10:
+            session["phone"] = phone
+            conn = get_db()
+            try:
+                conn.execute(
+                    "INSERT INTO users (phone, created_at) VALUES (?, ?)",
+                    (phone, datetime.now().isoformat())
+                )
+                conn.commit()
+            except sqlite3.IntegrityError:
+                pass  # already exists
+            conn.close()
+            flash("Logged in successfully (optional)")
+            return redirect(url_for("index"))
+        flash("Please enter a valid 10-digit phone number")
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.pop("phone", None)
+    flash("Logged out")
+    return redirect(url_for("index"))
+
+# -------------------- Module A: Checker --------------------
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -107,7 +152,6 @@ def checker():
         text = request.form.get("content", "").strip().lower()
         url = request.form.get("url", "").strip()
 
-        # Handle optional image upload (we only note it for prototype)
         file = request.files.get("screenshot")
         uploaded = False
         if file and file.filename and allowed_file(file.filename):
@@ -156,12 +200,11 @@ def analyze_content(text, url="", uploaded=False):
     else:
         level, color, msg = "High Risk – Likely Scam", "red", "Multiple strong indicators. Do not engage. Report if needed."
 
-    # Always provide fact-check / official URLs
     official_links = [
         {"name": "National Cybercrime Reporting Portal", "url": "https://cybercrime.gov.in"},
-        {"name": "Report on Helpline 1930", "url": "https://cybercrime.gov.in"},
+        {"name": "Helpline 1930", "url": "https://cybercrime.gov.in"},
         {"name": "CERT-In Advisories", "url": "https://www.cert-in.org.in"},
-        {"name": "Sanchar Saathi / Chakshu", "url": "https://sancharsaathi.gov.in"},
+        {"name": "Sanchar Saathi", "url": "https://sancharsaathi.gov.in"},
     ]
 
     return {
@@ -173,22 +216,22 @@ def analyze_content(text, url="", uploaded=False):
         "user_url": url
     }
 
-# ---------- Module B ----------
+# -------------------- Module B --------------------
 @app.route("/simulator")
 def simulator():
     return render_template("simulator.html")
 
-# ---------- Module C ----------
+# -------------------- Module C --------------------
 @app.route("/emergency")
 def emergency():
     return render_template("emergency.html")
 
-# ---------- Module D: Learning ----------
+# -------------------- Module D: Learning --------------------
 @app.route("/learning")
 def learning():
     return render_template("learning.html")
 
-# ---------- Quiz (fully working) ----------
+# -------------------- Quiz --------------------
 @app.route("/quiz", methods=["GET", "POST"])
 def quiz():
     if request.method == "POST":
@@ -196,9 +239,12 @@ def quiz():
         correct = {"q1": "b", "q2": "a", "q3": "c", "q4": "b", "q5": "a"}
         score = sum(1 for q, ans in correct.items() if answers.get(q) == ans)
 
+        phone = session.get("phone", "")
         conn = get_db()
-        conn.execute("INSERT INTO quiz_scores (score, total, language, created_at) VALUES (?, ?, ?, ?)",
-                     (score, 5, get_lang(), datetime.now().isoformat()))
+        conn.execute(
+            "INSERT INTO quiz_scores (score, total, language, phone, created_at) VALUES (?, ?, ?, ?, ?)",
+            (score, 5, get_lang(), phone, datetime.now().isoformat())
+        )
         conn.commit()
         conn.close()
 
@@ -206,17 +252,20 @@ def quiz():
 
     return render_template("quiz.html", submitted=False)
 
-# ---------- Feedback form ----------
+# -------------------- Feedback --------------------
 @app.route("/feedback", methods=["GET", "POST"])
 def feedback():
     if request.method == "POST":
         name = request.form.get("name", "Anonymous")
         rating = int(request.form.get("rating", 3))
         comment = request.form.get("comment", "")
+        phone = session.get("phone", "")
 
         conn = get_db()
-        conn.execute("INSERT INTO feedback (name, rating, comment, created_at) VALUES (?, ?, ?, ?)",
-                     (name, rating, comment, datetime.now().isoformat()))
+        conn.execute(
+            "INSERT INTO feedback (name, rating, comment, phone, created_at) VALUES (?, ?, ?, ?, ?)",
+            (name, rating, comment, phone, datetime.now().isoformat())
+        )
         conn.commit()
         conn.close()
         flash("Thank you for your feedback!")

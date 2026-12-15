@@ -1,6 +1,6 @@
 cybersaathi/
-├── app.py
-├── requirements.txt
+├── app.py                  ← paste the code above
+├── uploads/                ← create empty folder
 ├── static/
 │   ├── css/style.css
 │   └── js/simulator.js
@@ -12,4 +12,5 @@ cybersaathi/
     ├── emergency.html
     ├── learning.html
     ├── quiz.html
-    └── feedback.htmls
+    ├── feedback.html
+    └── login.html          ← new file needed
