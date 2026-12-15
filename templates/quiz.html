@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('quiz') }}</h1>
+
+{% if submitted %}
+    <div class="result green">
+        <h2>Your Score: {{ score }} / {{ total }}</h2>
+        <p>Thank you for taking the quiz. Scores are stored for analysis.</p>
+        <a href="/quiz">Try again</a>
+    </div>
+{% else %}
+<form method="POST">
+    <div class="scenario-box">
+        <p><strong>1.</strong> What should you do if you get an SMS saying your account will be blocked?</p>
+        <label><input type="radio" name="q1" value="a" required> Click the link immediately</label><br>
+        <label><input type="radio" name="q1" value="b"> Open the official bank app yourself</label><br>
+        <label><input type="radio" name="q1" value="c"> Reply to the SMS</label>
+    </div>
+
+    <div class="scenario-box">
+        <p><strong>2.</strong> Someone on video call claims to be from cyber cell and asks for money. What do you do?</p>
+        <label><input type="radio" name="q2" value="a" required> Hang up and call 1930</label><br>
+        <label><input type="radio" name="q2" value="b"> Pay to avoid problems</label><br>
+        <label><input type="radio" name="q2" value="c"> Share your Aadhaar</label>
+    </div>
+
+    <div class="scenario-box">
+        <p><strong>3.</strong> Best place to install apps?</p>
+        <label><input type="radio" name="q3" value="a"> WhatsApp forwarded APK</label><br>
+        <label><input type="radio" name="q3" value="b"> Random website</label><br>
+        <label><input type="radio" name="q3" value="c" required> Official Play Store / App Store</label>
+    </div>
+
+    <div class="scenario-box">
+        <p><strong>4.</strong> What is the national cybercrime helpline number?</p>
+        <label><input type="radio" name="q4" value="a"> 100</label><br>
+        <label><input type="radio" name="q4" value="b" required> 1930</label><br>
+        <label><input type="radio" name="q4" value="c"> 108</label>
+    </div>
+
+    <div class="scenario-box">
+        <p><strong>5.</strong> Should you ever share OTP with anyone?</p>
+        <label><input type="radio" name="q5" value="a" required> Never</label><br>
+        <label><input type="radio" name="q5" value="b"> Only with bank staff</label><br>
+        <label><input type="radio" name="q5" value="c"> If they sound urgent</label>
+    </div>
+
+    <button type="submit">Submit Quiz</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <h1>CyberSaathi</h1>
+    <p>Check suspicious messages • Practise scams safely • Get emergency help • Learn</p>
+</div>
+
+<div class="modules">
+    <a href="/checker" class="card">
+        <h2>Suspicious Content Checker</h2>
+        <p>Paste any message, link or app detail and get risk indicators.</p>
+    </a>
+    <a href="/simulator" class="card">
+        <h2>Interactive Scam Simulator</h2>
+        <p>Practise realistic phishing, digital arrest & malicious app scenarios.</p>
+    </a>
+    <a href="/emergency" class="card">
+        <h2>Emergency Response</h2>
+        <p>What to do right now + official reporting links.</p>
+    </a>
+    <a href="/learning" class="card">
+        <h2>Learn & Quiz</h2>
+        <p>Short lessons + quick assessment.</p>
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('learn') }}</h1>
+
+<div class="scenario-box">
+    <h3>1. Phishing</h3>
+    <p>Fake messages or links that try to steal OTP, password or bank details. Never click unexpected links. Always open the official app yourself.</p>
+</div>
+
+<div class="scenario-box">
+    <h3>2. Digital Arrest Scams</h3>
+    <p>Someone pretends to be police or cyber cell on video call and demands money. Real police never ask for money this way. Hang up and call 1930.</p>
+</div>
+
+<div class="scenario-box">
+    <h3>3. Malicious Applications</h3>
+    <p>APKs shared on WhatsApp that ask for dangerous permissions (Accessibility, Screen share). Install apps only from Play Store or App Store.</p>
+</div>
+
+<p style="margin-top:1.5rem;"><a href="/quiz" class="btn">Take the Quiz →</a></p>
+{% endblock %}

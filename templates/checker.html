@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('checker') }}</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    <textarea name="content" rows="5" placeholder="{{ t('paste_placeholder') }}"></textarea>
+    
+    <label>Optional URL (if any)</label>
+    <input type="text" name="url" placeholder="https://...">
+
+    <label>{{ t('upload_label') }}</label>
+    <input type="file" name="screenshot" accept="image/*">
+
+    <br><br>
+    <button type="submit">{{ t('analyze') }}</button>
+</form>
+
+{% if result %}
+<div class="result {{ result.color }}">
+    <h2>{{ result.level }}</h2>
+    <p>{{ result.message }}</p>
+    
+    {% if result.flags %}
+    <ul>
+        {% for f in result.flags %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <h3>{{ t('fact_check') }}</h3>
+    <ul>
+        {% for link in result.links %}
+        <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.name }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

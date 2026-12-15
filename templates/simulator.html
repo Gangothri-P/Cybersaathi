@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Interactive Scam Simulator</h1>
+<p>Choose a scenario and practise the correct decisions.</p>
+
+<div id="menu">
+    <button onclick="startScenario(1)">1. Phishing SMS</button>
+    <button onclick="startScenario(2)">2. Digital Arrest Call</button>
+    <button onclick="startScenario(3)">3. Malicious APK</button>
+</div>
+
+<div id="scenario" class="scenario-box" style="display:none;"></div>
+{% endblock %}
+
+<script src="{{ url_for('static', filename='js/simulator.js') }}"></script>

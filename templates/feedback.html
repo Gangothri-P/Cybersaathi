@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('feedback') }}</h1>
+
+<form method="POST">
+    <label>Name (optional)</label>
+    <input type="text" name="name" placeholder="Your name">
+
+    <label>Rating (1-5)</label>
+    <select name="rating">
+        <option value="5">5 - Excellent</option>
+        <option value="4">4</option>
+        <option value="3">3</option>
+        <option value="2">2</option>
+        <option value="1">1</option>
+    </select>
+
+    <label>Comment</label>
+    <textarea name="comment" rows="4" placeholder="Your suggestions..."></textarea>
+
+    <button type="submit">Submit Feedback</button>
+</form>
+{% endblock %}
